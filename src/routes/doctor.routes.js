@@ -2,14 +2,18 @@ const express = require("express");
 const router = express.Router();
 
 const doctorController = require("../controllers/doctor.controller");
+const authMiddleware = require("../middleware/auth.middleware");
+const authorize = require("../middleware/role.middleware");
 
-// Create Doctor Profile
-router.post("/", doctorController.createDoctor);
+// Only doctors can create profile
+router.post(
+    "/",
+    authMiddleware,
+    authorize("DOCTOR"),
+    doctorController.createDoctor
+);
 
-// Get all doctors
+// Public
 router.get("/", doctorController.getAllDoctors);
-
-// Get doctor by ID
 router.get("/:id", doctorController.getDoctorById);
-
 module.exports = router;
