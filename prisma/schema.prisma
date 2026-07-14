@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+}
+
+enum Status {
+  PENDING
+  ACTIVE
+  COMPLETED
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id Int @id @default(autoincrement())
+
+  name String
+
+  email String @unique
+
+  password String
+
+  role Role
+
+  createdAt DateTime @default(now())
+
+  doctor Doctor?
+
+  patientConsultations Consultation[] @relation("Patient")
+
+  doctorConsultations Consultation[] @relation("Doctor")
+
+  messages Message[]
+
+  patientAppointments Appointment[] @relation("PatientAppointments")
+
+  doctorAppointments Appointment[] @relation("DoctorAppointments")
+}
+
+model Doctor {
+  id Int @id @default(autoincrement())
+
+  userId Int @unique
+
+  specialization String
+
+  experience Int
+
+  user         User           @relation(fields: [userId], references: [id])
+  availability Availability[]
+}
+
+model Availability {
+  id Int @id @default(autoincrement())
+
+  doctorId Int
+
+  day String
+
+  startTime String
+
+  endTime String
+
+  doctor Doctor @relation(fields: [doctorId], references: [id])
+}
+
+model Appointment {
+  id Int @id @default(autoincrement())
+
+  patientId Int
+
+  doctorId Int
+
+  date String
+
+  time String
+
+  status Status @default(PENDING)
+
+  createdAt DateTime @default(now())
+
+  patient User @relation("PatientAppointments", fields: [patientId], references: [id])
+
+  doctor User @relation("DoctorAppointments", fields: [doctorId], references: [id])
+}
+
+model Consultation {
+  id Int @id @default(autoincrement())
+
+  patientId Int
+
+  doctorId Int
+
+  status Status @default(PENDING)
+
+  createdAt DateTime @default(now())
+
+  patient User @relation("Patient", fields: [patientId], references: [id])
+
+  doctor User @relation("Doctor", fields: [doctorId], references: [id])
+
+  messages Message[]
+}
+
+model Message {
+  id Int @id @default(autoincrement())
+
+  consultationId Int
+
+  senderId Int
+
+  message String
+
+  createdAt DateTime @default(now())
+
+  consultation Consultation @relation(fields: [consultationId], references: [id])
+
+  sender User @relation(fields: [senderId], references: [id])
+}
